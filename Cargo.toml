@@ -1,0 +1,18 @@
+[workspace]
+resolver = "3"
+members = ["server/proto", "server/yap-server"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+# The server and the protocol crate are AGPL-3.0-only (see server/yap-server/Cargo.toml). The
+# desktop client, the Roblox overlay and the hosted service are not part of this repository.
+license = "AGPL-3.0-only"
+rust-version = "1.85"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

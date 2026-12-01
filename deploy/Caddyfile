@@ -1,0 +1,12 @@
+{$YAP_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	# Don't keep request logs: they would hold IPs and paths.
+	log {
+		output discard
+	}
+	reverse_proxy yap:8080
+}

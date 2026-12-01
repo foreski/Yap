@@ -1,0 +1,33 @@
+# Yap: server + Caddy for automatic TLS.
+# 1. Point a DNS name at this machine.  2. YAP_DOMAIN=chat.example.com docker compose up -d
+# The Yap container is only reachable through Caddy; only Caddy publishes ports.
+services:
+  yap:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    volumes:
+      - yap-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      YAP_DOMAIN: ${YAP_DOMAIN:?set YAP_DOMAIN to your DNS name}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [yap]
+
+volumes:
+  yap-data:
+  caddy-data:
+  caddy-config:

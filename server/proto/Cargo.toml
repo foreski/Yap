@@ -1,0 +1,19 @@
+[package]
+name = "yap-proto"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+argon2 = { version = "0.6.0", default-features = false, features = ["alloc"], optional = true }
+base64 = { version = "0.23.1", optional = true }
+prost = "0.14.6"
+sha2 = { version = "0.11.2", optional = true }
+
+[build-dependencies]
+prost-build = "0.14.6"
+protox = "0.10.0"
+
+[features]
+# Client-side password prehash shared by the client and server tooling.
+login-key = ["dep:argon2", "dep:sha2", "dep:base64"]
