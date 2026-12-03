@@ -3,8 +3,7 @@
 Small, fast, self-hosted group chat: spaces, channels, DMs, voice, roles, bots and profiles. No
 phone number, no face scan, no trackers.
 
-This repository is the server, and only the server. The desktop client, the Roblox overlay, the
-developer portal, the Cloudflare Worker deployment and the hosted service at `yap.foreskin.dev` are
+This repository is the server, and only the server. The desktop client, the developer portal, the Cloudflare Worker deployment and the hosted service at `yap.foreskin.dev` are
 not part of it and are not open source.
 
 Status: **alpha** — accounts with profiles, spaces, text and voice channels, DMs, invites, roles with
