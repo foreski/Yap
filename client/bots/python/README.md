@@ -147,8 +147,8 @@ publishing it under another license means changing `pyproject.toml` and this fil
 Push a tag whose version matches both `pyproject.toml` and `yapbot.__version__`:
 
 ```sh
-git tag python-v0.1.0
-git push origin python-v0.1.0
+git tag python-v0.1.1
+git push origin python-v0.1.1
 ```
 
 `.github/workflows/publish-python.yml` checks the tag, builds the sdist and wheel, and

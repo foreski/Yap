@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "yapbot"
-version = "0.1.0"
+version = "0.1.1"
 description = "Yap bots: a real bot account, its token, the gateway and REST without protobuf."
 readme = "README.md"
 requires-python = ">=3.10"
