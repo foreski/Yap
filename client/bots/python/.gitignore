@@ -1,0 +1,10 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+
+# Packaging, and the scratch directory `gen-proto.sh` writes through.
+dist/
+build/
+*.egg-info/
+.protoc-out/

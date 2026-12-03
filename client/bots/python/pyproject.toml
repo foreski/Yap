@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yapbot"
+version = "0.1.0"
+description = "Yap bots: a real bot account, its token, the gateway and REST without protobuf."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "foreski" }]
+keywords = ["yap", "chat", "bot", "gateway"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Communications :: Chat",
+]
+dependencies = [
+  "aiohttp>=3.9",
+  "protobuf>=5.28",
+]
+
+[project.urls]
+Homepage = "https://yap.foreskin.dev"
+Documentation = "https://docs.foreskin.dev/python-bots"
+Source = "https://github.com/foreski/Yap/tree/main/client/bots/python"
+
+[tool.setuptools.packages.find]
+include = ["yapbot*"]
+
+[tool.setuptools.package-data]
+yapbot = ["py.typed"]

@@ -1,0 +1,35 @@
+{
+  "welcome": "Welcome to {space}, {user}! I answer common questions — try `!faq` to see the topics, or `!help` for everything I can do.",
+  "faq": [
+    {
+      "topic": "invite",
+      "summary": "how people and bots get into a space",
+      "keywords": ["invite", "invites", "link", "join"],
+      "answer": "Invites: someone with Create Invite can mint a link, and each one lasts 7 days. Bots do not use invites — someone with Manage Space adds them by username."
+    },
+    {
+      "topic": "e2ee",
+      "summary": "encrypted spaces and what the server sees",
+      "keywords": ["e2ee", "encrypt", "encrypted", "encryption", "ciphertext", "search"],
+      "answer": "Encrypted spaces carry only yap1: envelopes, relayed byte for byte. The server never sees plaintext, so search is unavailable there, and this bot has no key — it stays quiet in them."
+    },
+    {
+      "topic": "bots",
+      "summary": "making your own bot",
+      "keywords": ["bot", "bots", "automate", "webhook"],
+      "answer": "Bots are real accounts: create one at yap.foreskin.dev/developer (an Application; the token is shown once, then only its hash is stored), give it an icon and a bio, add it to a space by username, and drive it with the Python library in client/bots/python."
+    },
+    {
+      "topic": "voice",
+      "summary": "how calls work",
+      "keywords": ["voice", "call", "calls", "audio", "mic", "microphone", "sfu"],
+      "answer": "Voice goes through an SFU when the server has one configured. A local server started with --voice-direct skips the relay, which is enough for trying calls on one machine."
+    },
+    {
+      "topic": "app",
+      "summary": "the desktop client",
+      "keywords": ["app", "desktop", "client", "download", "rust", "slint", "windows", "linux", "mac"],
+      "answer": "The desktop client is native: a Rust core with a Slint UI, no webview and no JS runtime, built to stay near 25 MB idle. It is AGPL-3.0-only and builds from the repo with cargo run -p yap-desktop."
+    }
+  ]
+}
