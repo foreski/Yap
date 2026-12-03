@@ -1,0 +1,71 @@
+name: publish-python
+
+# A python-vX.Y.Z tag publishes the Python wrapper to PyPI. PyPI Trusted Publishing
+# uses GitHub's OIDC token instead of an API token, so releases do not depend on
+# `twine upload` or the upload-host challenge.
+#
+# One-time PyPI setup for the first release (the project does not exist yet): add a
+# pending publisher for `yapbot` with owner `foreski`, repository `Yap`, workflow
+# `publish-python.yml` and environment `pypi`.
+on:
+  push:
+    tags: ["python-v*"]
+
+jobs:
+  publish:
+    name: build and publish yapbot
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Check tag matches the package version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          case "$tag" in
+            python-v*) version="${tag#python-v}" ;;
+            *)
+              echo "::error::tag $tag must look like python-vX.Y.Z"
+              exit 1
+              ;;
+          esac
+          pyproject=$(python -c 'import tomllib; print(tomllib.load(open("client/bots/python/pyproject.toml", "rb"))["project"]["version"])')
+          init=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' client/bots/python/yapbot/__init__.py | head -1)
+          echo "tag=$tag version=$version pyproject=$pyproject yapbot=$init"
+          if [ -z "$version" ] || [ "$version" != "$pyproject" ] || [ "$version" != "$init" ]; then
+            echo "::error::tag $tag does not match pyproject $pyproject and yapbot $init"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build sdist and wheel
+        working-directory: client/bots/python
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade build
+          python -m build --sdist --wheel --outdir dist
+
+      - name: Check the artifacts
+        working-directory: client/bots/python
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f "dist/yapbot-${{ steps.version.outputs.version }}.tar.gz"
+          test -f "dist/yapbot-${{ steps.version.outputs.version }}-py3-none-any.whl"
+          ls -l dist
+
+      - name: Publish with Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: client/bots/python/dist
