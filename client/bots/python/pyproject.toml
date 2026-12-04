@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "yapbot"
-version = "0.1.1"
+version = "0.1.2"
 description = "Yap bots: a real bot account, its token, the gateway and REST without protobuf."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -25,8 +25,8 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://yap.foreskin.dev"
-Documentation = "https://docs.foreskin.dev/python-bots"
+Homepage = "https://getyap.dev"
+Documentation = "https://docs.getyap.dev/python-api"
 Source = "https://github.com/foreski/Yap/tree/main/client/bots/python"
 
 [tool.setuptools.packages.find]

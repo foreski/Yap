@@ -29,7 +29,10 @@ FrameHandler = Callable[[str, Any], Awaitable[None] | None]
 def encode(op: str, **fields: Any) -> bytes:
     """Build a client frame (seq 0, ignored by the server) for one op."""
     frame = pb.Frame(seq=0)
-    target = getattr(frame, op)  # touching the submessage marks the oneof as set
+    target = getattr(frame, op)
+    # Touching a submessage does not select the oneof: `voice_leave` and friends have no
+    # fields, so without this they serialize with no operation at all.
+    target.SetInParent()
     for key, value in fields.items():
         setattr(target, key, value)
     return frame.SerializeToString()
@@ -133,7 +136,7 @@ class Gateway:
             return
         if name == "ready":
             self.heartbeat_ms = frame.ready.heartbeat_ms or self.heartbeat_ms
-            if self.ready and not self.ready.done:
+            if self.ready and not self.ready.done():
                 self.ready.set_result(frame.ready)
         elif name == "error":
             error = frame.error

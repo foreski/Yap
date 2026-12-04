@@ -4,7 +4,7 @@ A Yap bot is a **real account**: it has its own username, its own id, its own pl
 lists, and it authenticates with its own token. It is not a person's session wearing a hat, and it
 has no password at all — the token is the whole credential.
 
-Bots are created in the developer portal (`yap.foreskin.dev/developer` → **New Application**), which
+Bots are created in the developer portal (`getyap.dev/developer` → **New Application**), which
 shows the token once. Only its SHA-256 is stored on the server, so a lost token is rotated there, not
 recovered.
 
@@ -30,7 +30,7 @@ cd client/bots/python
 python -m venv .venv && . .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-export YAP_SERVER=https://api.foreskin.dev
+export YAP_SERVER=https://api.getyap.dev
 export YAP_BOT_TOKEN=yapbot_...                  # from the panel, shown once
 python -m bots.polly
 ```
@@ -48,9 +48,9 @@ The welcome fires on `MemberJoin`, in the first text channel of that space the b
 Installing the bot sends the event for the bot itself, which it ignores; so do joins in spaces it
 cannot see and spaces with no text channel.
 
-## The AIO bot
+## The Yap AIO bot
 
-`aio/` is the all-in-one bot: one account for moderation (bans, kicks, warnings, mutes),
+`aio/` is **Yap AIO**, the all-in-one bot: one account for moderation (bans, kicks, warnings, mutes),
 automod (filtered words, invite links, mention floods, spam), audit logging, tickets with a
 reaction panel, reaction roles, welcome and auto-role, tags and autoresponders, reaction polls,
 and the usual info commands.
@@ -70,7 +70,7 @@ command and what it deliberately does not do.
 import asyncio
 from yapbot import Bot, Context
 
-bot = Bot("https://api.foreskin.dev", "yapbot_...", prefix="!")
+bot = Bot("https://api.getyap.dev", "yapbot_...", prefix="!")
 
 @bot.command("hi", help="say hello")
 async def hi(ctx: Context):
@@ -83,10 +83,11 @@ async def every_message(message):
 asyncio.run(bot.run())
 ```
 
-`pip install client/bots/python` from this checkout installs it as `yapbot` (the gateway
-stubs ship inside the package); once a release is on PyPI, `pip install yapbot` is all a bot
-needs. Only `yapbot` is imported — no top-level `yap` package, so nothing collides with the
-unrelated `yap` project on PyPI.
+`pip install yapbot` installs the release from PyPI (Python 3.10+, gateway stubs included);
+`pip install client/bots/python` installs the same package from this checkout. Only `yapbot`
+is imported — no top-level `yap` package, so nothing collides with the unrelated `yap` project
+on PyPI. The full class and method reference is at
+<https://docs.getyap.dev/python-api>.
 
 `Context` carries `channel_id`, `space_id`, `message_id`, `author`, `content`, `args`, plus
 `reply()` and `history()`. Handlers may be sync or async, run concurrently, and a failing handler
@@ -137,6 +138,29 @@ The wire format is what the desktop client speaks: one WebSocket binary message 
 `Frame`, `Hello` with the token inside the frame (never in the URL), `Ping` at least every
 `heartbeat_ms`, then `MessageCreate` / `SendMessage` with a nonce.
 
+## Keeping the docs honest
+
+The reference page (`https://docs.getyap.dev/python-api`, source in
+`docs-site/public/python-api.html`) is hand-written, so two scripts keep it in step with the
+package. Both run on a bare `python3` — no aiohttp, no protobuf, no install — because they read
+the source with `ast` instead of importing it:
+
+```sh
+python scripts/check-python-docs.py             # exit 1 if a public name, method, decorator or event is undocumented
+python scripts/gen-python-reference.py --compare docs-site/public/python-api.html
+```
+
+The first is the drift guard: it walks `yapbot/__init__.py` exports, every public member of
+`Bot`, `Context` and `Rest`, the decorators, and the ops in `server/proto/proto/yap/v1/gateway.proto`
+that the library can deliver to `@bot.event`, then fails on anything the page does not mention.
+The second checks the parts a presence check cannot: that each `Rest` method's signature and HTTP
+request on the page still match `rest.py`.
+
+Without `--compare`, `gen-python-reference.py` prints the Rest table rows in the page's own shape,
+so a new method is pasted in rather than typed. `--format md` prints the same rows as Markdown and
+`--section Messages` narrows it to one table. Notes come from each docstring's first line, so
+review the prose after generating; the signature and the path are the parts never to edit by hand.
+
 ## License
 
 The wrapper is AGPL-3.0-only, like the server — see [`LICENSE`](LICENSE). Building and
@@ -147,8 +171,8 @@ publishing it under another license means changing `pyproject.toml` and this fil
 Push a tag whose version matches both `pyproject.toml` and `yapbot.__version__`:
 
 ```sh
-git tag python-v0.1.1
-git push origin python-v0.1.1
+git tag python-v0.1.2
+git push origin python-v0.1.2
 ```
 
 `.github/workflows/publish-python.yml` checks the tag, builds the sdist and wheel, and

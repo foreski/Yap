@@ -1,6 +1,6 @@
 """A Yap bot: one bot account, one token, one gateway connection.
 
-Bots are created from the developer portal (`yap.foreskin.dev/developer`), which mints a token. The account
+Bots are created from the developer portal (`getyap.dev/developer`), which mints a token. The account
 has no password, so the token is the whole credential — losing it means rotating it in the panel.
 
 What a bot can and cannot do is the server's rule, not this library's (docs/protocol.md, "Bots"):
@@ -260,8 +260,10 @@ class Bot:
 
         A failure is not fatal: the commands still run when typed, the menu just stays empty.
         """
-        if self.rest is None or not self._slash:
+        if self.rest is None:
             return
+        # An empty list is still published: a bot that dropped its commands must replace the
+        # ones an earlier run left in the space, not keep serving a menu it no longer answers.
         try:
             await self.rest.set_commands(self.user_id, self.slash_commands)
         except (YapError, OSError, aiohttp.ClientError) as exc:

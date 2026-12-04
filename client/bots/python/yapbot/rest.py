@@ -42,6 +42,8 @@ class Rest:
                     parsed = json.loads(text)
                 except ValueError:
                     parsed = {}
+                if not isinstance(parsed, dict):
+                    parsed = {}
                 raise YapError(
                     response.status,
                     parsed.get("error", "http"),
